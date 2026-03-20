@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['Space Mono', 'monospace'],
+            sans: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F5F0E8',
+            charcoal: '#1C1C1E',
+            rust: '#C84B31',
+            warmgray: '#9A9390',
+            lightgray: '#E8E3DB',
+            darkbtn: '#2C2C2E',
+            midbtn: '#3A3A3C',
+          },
+          boxShadow: {
+            'hard': '4px 4px 0px #1C1C1E',
+            'hard-sm': '2px 2px 0px #1C1C1E',
+            'hard-rust': '4px 4px 0px #C84B31',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F5F0E8;
+      background-image: radial-gradient(#C84B3120 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #1C1C1E !important;
+    }
+
+    #display {
+      transition: all 0.15s ease;
+    }
+
+    .calc-card {
+      border: 2px solid #1C1C1E;
+      box-shadow: 8px 8px 0px #1C1C1E;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .pop { animation: pop 0.15s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+  <div class="w-full max-w-xs">
+
+    <!-- Title -->
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-3 h-3 rounded-full bg-rust border-2 border-charcoal"></div>
+      <span class="font-mono text-xs text-warmgray uppercase tracking-widest">Calc v1.0</span>
+    </div>
+
+    <!-- Calculator Card -->
+    <div class="calc-card bg-cream rounded-2xl p-5 font-mono">
+
+      <!-- Display -->
+      <div class="bg-charcoal rounded-xl p-4 mb-5 border-2 border-charcoal overflow-hidden">
+        <p id="expression" class="text-warmgray text-xs text-right min-h-[16px] truncate font-mono mb-1"></p>
+        <p id="display" class="text-cream text-4xl font-bold text-right truncate tracking-tight">0</p>
+      </div>
+
+      <!-- Button Grid -->
+      <div class="grid grid-cols-4 gap-2">
+
+        <!-- Row 1: AC, +/-, %, ÷ -->
+        <button onclick="clearAll()" class="btn col-span-1 bg-lightgray text-charcoal font-bold text-sm py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-warmgray hover:text-cream">AC</button>
+        <button onclick="toggleSign()" class="btn bg-lightgray text-charcoal font-bold text-sm py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-warmgray hover:text-cream">+/−</button>
+        <button onclick="inputPercent()" class="btn bg-lightgray text-charcoal font-bold text-sm py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-warmgray hover:text-cream">%</button>
+        <button onclick="setOperator('/')" class="btn bg-rust text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:opacity-80">÷</button>
+
+        <!-- Row 2: 7, 8, 9, × -->
+        <button onclick="inputDigit('7')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">7</button>
+        <button onclick="inputDigit('8')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">8</button>
+        <button onclick="inputDigit('9')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">9</button>
+        <button onclick="setOperator('*')" class="btn bg-rust text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:opacity-80">×</button>
+
+        <!-- Row 3: 4, 5, 6, − -->
+        <button onclick="inputDigit('4')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">4</button>
+        <button onclick="inputDigit('5')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">5</button>
+        <button onclick="inputDigit('6')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">6</button>
+        <button onclick="setOperator('-')" class="btn bg-rust text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:opacity-80">−</button>
+
+        <!-- Row 4: 1, 2, 3, + -->
+        <button onclick="inputDigit('1')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">1</button>
+        <button onclick="inputDigit('2')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">2</button>
+        <button onclick="inputDigit('3')" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">3</button>
+        <button onclick="setOperator('+')" class="btn bg-rust text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:opacity-80">+</button>
+
+        <!-- Row 5: 0 (wide), ., = -->
+        <button onclick="inputDigit('0')" class="btn col-span-2 bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn text-left pl-6">0</button>
+        <button onclick="inputDecimal()" class="btn bg-darkbtn text-cream font-bold text-lg py-4 rounded-xl border-2 border-charcoal shadow-hard-sm hover:bg-midbtn">.</button>
+        <button onclick="calculate()" class="btn bg-charcoal text-cream font-bold text-lg py-4 rounded-xl border-2 border-rust shadow-hard-rust hover:bg-rust">=</button>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="text-center text-warmgray text-xs mt-4 font-mono">
+      ← keyboard supported →
+    </p>
+  </div>
+
+  <script src="calc.js"> </script>
+</body>
+</html>
